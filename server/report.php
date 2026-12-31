@@ -19,7 +19,7 @@ $auto = $arg === '';
 if (!$auto && !preg_match('/^\d{4}-\d\d-\d\d$/', $arg)) exit("Bad date\n");
 $day = $auto ? date('Y-m-d', strtotime('yesterday')) : $arg;
 $hour = (int)date('G');
-if ($auto && ($hour < 11 || is_file("$out/sent/$day"))) exit(0);
+if ($auto && ($hour < 11 || $day < '2026-12-31' || is_file("$out/sent/$day"))) exit(0);   // counting began Dec 31, 2026
 
 $d = count_day($home, $day);
 $complete = $d['log_end'] !== null && $d['log_end'] >= strtotime("$day 23:59:59");
@@ -31,7 +31,7 @@ $say = build_pdf($d, $out, $pdf);
 echo date('c') . " $day: {$d['visitors']} visitors, wrote " . basename($pdf) . "\n";
 if ($auto || ($argv[2] ?? '') === 'send') {
     if (!send_pdf($day, $say, $pdf)) { echo "NOT SENT: no recipient set, or mail() refused it\n"; exit(1); }
-    file_put_contents("$out/sent/$day", date('c'));
+    if ($auto) file_put_contents("$out/sent/$day", date('c'));   // a hand-run test doesn't replace the daily email
     echo "handed to the mail server\n";
 }
 
