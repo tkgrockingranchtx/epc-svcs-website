@@ -1,0 +1,13 @@
+# epc-svcs.com on GoDaddy. One secure address for every page.
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(\.git|server)(/|$) - [F,L]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTP_HOST} ^(www\.)?epc-svcs\.com$ [NC]
+RewriteRule ^(.*)$ https://epc-svcs.com/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.epc-svcs\.com$ [NC]
+RewriteRule ^(.*)$ https://epc-svcs.com/$1 [R=301,L]
+</IfModule>
