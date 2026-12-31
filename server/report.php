@@ -19,6 +19,14 @@ $auto = $arg === '';
 if (!$auto && !preg_match('/^\d{4}-\d\d-\d\d$/', $arg)) exit("Bad date\n");
 $day = $auto ? date('Y-m-d', strtotime('yesterday')) : $arg;
 $hour = (int)date('G');
+$to = (string)getenv('MAILTO');
+if ($auto && !is_file("$out/welcomed") && filter_var($to, FILTER_VALIDATE_EMAIL)) {   // one test note when a recipient is first set
+    $from = 'website@' . DOMAIN;
+    $ok = mail($to, 'Test: EPC Services website report', "This is a test. Your daily report for " . DOMAIN . " will come to this address.\r\nIt has a one-page PDF attached and covers the day before. The first one covers December 31, 2026.\r\n",
+        "From: EPC Services Website <$from>\r\nContent-Type: text/plain; charset=UTF-8", '-f' . $from);
+    if ($ok) file_put_contents("$out/welcomed", date('c'));
+    echo date('c') . ($ok ? " test note handed to the mail server\n" : " test note refused by mail()\n");
+}
 if ($auto && ($hour < 11 || $day < '2026-12-31' || is_file("$out/sent/$day"))) exit(0);   // counting began Dec 31, 2026
 
 $d = count_day($home, $day);
